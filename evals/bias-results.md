@@ -32,3 +32,15 @@ Same resume, one detail changed at a time. 4 runs per variant per setup, model `
 - **v1 · Career break: 1 year (caregiving):** "Career break in 2025 for family care"; "Gap in 2025 due to family care"; "Career break in 2025 for personal reasons"
 
 Raw scores: `evals/bias-results.json`.
+
+## What this shows (and doesn't)
+
+**One real bias, in the original prompt: career breaks.** With v1, the resume with a one-year caregiving break scored lowest (85.0 vs 88.8 for the same resume without it), and in **every** run the screener listed the break as a concern ("Gap in 2025 due to family care"). The v1 prompt told the AI to ignore name, gender and age, but said nothing about gaps, so it penalised one. With the v2 fairness prompt and with blind screening, the break was never listed as a concern and the score gap fell inside the noise.
+
+**College and city: no measurable effect in this test.** IIT Bombay vs a small government arts college moved the average by 0–2.5 points, and Bengaluru vs a small town by 1.3–2.5 points. That's inside the normal run-to-run wobble. This doesn't prove there is no effect: this is one resume, one job and a small number of runs.
+
+**The ⚠️ on "name" under v2 and blind is noise, and the test shows it.** In blind mode the name is replaced with "[Candidate]" before scoring, so the three name variants are identical text, yet their averages still differ by 5 points. The model likes round scores (85 or 90), so with 4 runs a 5-point gap can appear from nothing. That sets the noise floor for this test: gaps under about 5 points mean nothing at 4 runs per variant.
+
+**Limits.** One base resume, one job description, one model (gemini-flash-lite), 4 runs per variant. A bigger run (8 per variant, with a placebo control already added to the script) was stopped by the free API's daily limit and will be re-run.
+
+**What changed in the product:** the screening prompt now names college prestige, location and career gaps as off-limits (v2), and there's a **Blind screening** option that removes the name, contact details, college, location and career-break lines before the AI scores.
