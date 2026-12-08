@@ -1,0 +1,17 @@
+Arjun Reddy (sample candidate)
+BBA, final year | arjun.sample@example.com
+
+SUMMARY
+Marketing student who uses ChatGPT daily for content and research.
+
+EXPERIENCE
+Social Media Intern, local clothing brand - Jan 2026 to Apr 2026
+- Wrote Instagram captions and blogs using ChatGPT; grew followers by 30%.
+- Used Canva for posts.
+
+PROJECTS
+- Made a custom GPT that writes product descriptions for the brand.
+- Followed a YouTube tutorial to build a simple Zapier zap (Gmail -> Google Sheets).
+
+SKILLS
+ChatGPT, prompt writing, Canva, Excel, Zapier (basic), communication, English and Telugu

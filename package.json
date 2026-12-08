@@ -1,0 +1,10 @@
+{
+  "name": "ai-resume-screener",
+  "version": "1.0.0",
+  "description": "AI agent that screens and ranks resumes against a job description",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": { "node": ">=18" }
+}

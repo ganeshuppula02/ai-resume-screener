@@ -1,0 +1,24 @@
+Priya Sharma (sample candidate)
+B.Com, 3rd year | priya.sample@example.com | github.com/priya-sample
+
+SUMMARY
+AI automation enthusiast who builds agents and no-code workflows for small businesses.
+
+PROJECTS
+- Customer Support Agent: RAG chatbot over a cafe's menu and FAQ PDF using Gemini API
+  and a Pinecone vector database. Answers 90% of test questions correctly (50-question eval set).
+- Lead Automation (n8n): Website form -> GPT classifies lead -> Google Sheets -> Slack alert.
+  Used by a local gym; saved owner ~5 hrs/week.
+- Prompt Library: 40 tested prompts with before/after outputs, published on Notion.
+- Built a landing page with Lovable and Cursor (vibe coding), deployed on Vercel.
+
+EXPERIENCE
+Freelance AI Automation (Upwork), Jun 2026 - present
+- Delivered 6 Zapier/Make automations for 4 clients, 5-star rating.
+
+SKILLS
+Prompt engineering, Gemini/OpenAI APIs, n8n, Make, Zapier, Google Sheets, Slack, RAG,
+Pinecone, Cursor, Lovable, basic JavaScript, technical writing
+
+CERTIFICATIONS
+Google AI Essentials; DeepLearning.AI - ChatGPT Prompt Engineering for Developers

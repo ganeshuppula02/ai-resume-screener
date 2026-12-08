@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Resume Screener</title>
+<meta name="description" content="AI agent that screens and ranks resumes against a job description." />
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --text: #1b1f2a; --muted: #636b7d; --line: #e3e6ee;
+    --accent: #4f46e5; --accent-soft: #eef0ff;
+    --good: #15803d; --good-bg: #e8f6ed; --mid: #b45309; --mid-bg: #fdf3e3; --bad: #b91c1c; --bad-bg: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 28px; }
+  header p { margin: 0; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  textarea { width: 100%; min-height: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit; font-size: 14px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; transition: .15s; }
+  .drop.over, .drop:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .files { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .files li { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 7px 10px; border-radius: 8px; font-size: 14px; }
+  .files button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
+  details { margin-top: 12px; font-size: 14px; }
+  details textarea { min-height: 120px; margin-top: 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+  button.primary, button.ghost { font: inherit; font-weight: 600; border-radius: 10px; padding: 11px 18px; cursor: pointer; border: 1px solid var(--accent); }
+  button.primary { background: var(--accent); color: #fff; }
+  button.primary:disabled { opacity: .5; cursor: wait; }
+  button.ghost { background: #fff; color: var(--accent); }
+  .small { font-size: 13px; color: var(--muted); }
+  .status { margin-top: 14px; font-size: 14px; }
+  .status.error { color: var(--bad); }
+  #results { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .cand { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .cand-top { display: flex; align-items: center; gap: 14px; }
+  .rank { font-weight: 700; color: var(--muted); width: 28px; }
+  .score { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px; flex-shrink: 0; }
+  .who { flex: 1; min-width: 0; }
+  .who b { font-size: 17px; }
+  .who .small { display: block; }
+  .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .good { background: var(--good-bg); color: var(--good); }
+  .mid { background: var(--mid-bg); color: var(--mid); }
+  .bad { background: var(--bad-bg); color: var(--bad); }
+  .cand p.sum { margin: 12px 0 0; }
+  .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  .cols h4 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .cols ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; padding: 3px 8px; border-radius: 6px; }
+  footer { margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧠 AI Resume Screener</h1>
+    <p>Paste a job description, add resumes, and an AI agent scores, ranks and explains every candidate.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Job description</h2>
+      <textarea id="jd" placeholder="Paste the job description here…"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>2. Resumes <span class="small">(PDF or TXT, up to 10)</span></h2>
+      <div class="drop" id="drop">Drop files here or <u>click to upload</u></div>
+      <input type="file" id="file" accept=".pdf,.txt,.md" multiple hidden />
+      <ul class="files" id="files"></ul>
+      <details>
+        <summary>Or paste a resume as text</summary>
+        <textarea id="paste" placeholder="Paste resume text…"></textarea>
+        <button class="ghost" id="addPaste" type="button">Add pasted resume</button>
+      </details>
+    </section>
+  </div>
+
+  <div class="row">
+    <button class="primary" id="run">Screen candidates</button>
+    <button class="ghost" id="sample" type="button">Load sample data</button>
+    <button class="ghost" id="csv" type="button" hidden>Export CSV</button>
+  </div>
+  <div class="status" id="status"></div>
+
+  <div id="results"></div>
+
+  <footer class="small">
+    AI suggestions help shortlist faster; a human should make final hiring decisions.
+    The AI is told to ignore personal traits and judge only job-relevant evidence.
+  </footer>
+</div>
+
+<script type="module">
+import * as pdfjs from "./vendor/pdf.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.mjs";
+
+const $ = id => document.getElementById(id);
+let resumes = [];   // { name, text }
+let lastResults = [];
+
+// ---------- reading files ----------
+async function pdfToText(file) {
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    out += content.items.map(it => it.str).join(" ") + "\n";
+  }
+  return out;
+}
+
+async function addFiles(fileList) {
+  for (const f of fileList) {
+    if (resumes.length >= 10) { setStatus("Max 10 resumes.", true); break; }
+    try {
+      const text = f.name.toLowerCase().endsWith(".pdf") ? await pdfToText(f) : await f.text();
+      if (!text.trim()) throw new Error("no text found (scanned PDF?)");
+      resumes.push({ name: f.name, text });
+    } catch (e) { setStatus(`Couldn't read ${f.name}: ${e.message}`, true); }
+  }
+  renderFiles();
+}
+
+function renderFiles() {
+  $("files").innerHTML = resumes.map((r, i) =>
+    `<li><span>📄 ${esc(r.name)}</span><button title="Remove" data-i="${i}">×</button></li>`).join("");
+}
+$("files").onclick = e => {
+  if (e.target.dataset.i !== undefined) { resumes.splice(+e.target.dataset.i, 1); renderFiles(); }
+};
+
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+$("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); };
+
+$("addPaste").onclick = () => {
+  const t = $("paste").value.trim();
+  if (!t) return;
+  resumes.push({ name: `Pasted resume ${resumes.length + 1}`, text: t });
+  $("paste").value = ""; renderFiles();
+};
+
+// ---------- sample data ----------
+$("sample").onclick = async () => {
+  const names = ["resume_priya.txt", "resume_arjun.txt", "resume_meera.txt"];
+  $("jd").value = await (await fetch("samples/job_description.txt")).text();
+  resumes = await Promise.all(names.map(async n => ({ name: n, text: await (await fetch(`samples/${n}`)).text() })));
+  renderFiles(); setStatus("Sample loaded. Click “Screen candidates”.");
+};
+
+// ---------- run ----------
+$("run").onclick = async () => {
+  const jobDescription = $("jd").value.trim();
+  if (jobDescription.length < 30) return setStatus("Please add a job description.", true);
+  if (!resumes.length) return setStatus("Please add at least one resume.", true);
+
+  $("run").disabled = true; $("results").innerHTML = ""; $("csv").hidden = true;
+  setStatus(`🤖 Screening ${resumes.length} candidate(s)…`);
+  try {
+    const r = await fetch("/api/screen", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jobDescription, resumes }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Request failed");
+    lastResults = data.results;
+    renderResults(data.results);
+    const errs = data.errors.map(e => `${e.file}: ${e.error}`).join("; ");
+    setStatus(`✅ Done. ${data.results.length} screened.` + (errs ? ` Failed: ${errs}` : ""), !!errs);
+    $("csv").hidden = !data.results.length;
+  } catch (e) {
+    setStatus("Error: " + e.message, true);
+  } finally { $("run").disabled = false; }
+};
+
+function cls(v) { return v === "Strong fit" ? "good" : v === "Possible fit" ? "mid" : "bad"; }
+
+function renderResults(list) {
+  $("results").innerHTML = list.map((c, i) => `
+    <article class="cand">
+      <div class="cand-top">
+        <span class="rank">#${i + 1}</span>
+        <div class="score ${cls(c.verdict)}">${c.score}</div>
+        <div class="who"><b>${esc(c.candidate_name)}</b><span class="small">${esc(c.file)}</span></div>
+        <span class="pill ${cls(c.verdict)}">${esc(c.verdict)}</span>
+      </div>
+      <p class="sum">${esc(c.summary)}</p>
+      <div class="cols">
+        <div><h4>Matched skills</h4><div class="tags">${c.matched_skills.map(s => `<span class="tag good">${esc(s)}</span>`).join("")}</div></div>
+        <div><h4>Missing skills</h4><div class="tags">${c.missing_skills.map(s => `<span class="tag bad">${esc(s)}</span>`).join("") || "<span class='small'>None</span>"}</div></div>
+        <div><h4>Strengths</h4><ul>${li(c.strengths)}</ul></div>
+        <div><h4>Concerns</h4><ul>${li(c.concerns)}</ul></div>
+      </div>
+      <details><summary><b>Suggested interview questions</b></summary><ol>${li(c.interview_questions)}</ol></details>
+    </article>`).join("");
+}
+
+// ---------- CSV export ----------
+$("csv").onclick = () => {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [["Rank", "Name", "File", "Score", "Verdict", "Summary", "Matched", "Missing"]]
+    .concat(lastResults.map((c, i) => [i + 1, c.candidate_name, c.file, c.score, c.verdict, c.summary,
+      c.matched_skills.join("; "), c.missing_skills.join("; ")]));
+  const blob = new Blob([rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "screening_results.csv" });
+  a.click();
+};
+
+// ---------- helpers ----------
+function li(arr) { return (arr || []).map(x => `<li>${esc(x)}</li>`).join(""); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function setStatus(msg, isErr = false) { $("status").textContent = msg; $("status").className = "status" + (isErr ? " error" : ""); }
+</script>
+</body>
+</html>

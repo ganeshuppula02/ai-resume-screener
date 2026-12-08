@@ -1,0 +1,21 @@
+Job title: AI Automation Intern (Remote, 3 months)
+
+About us: A fast-growing SaaS startup helping small businesses automate customer support.
+
+What you'll do:
+- Build AI agents and chatbots using LLM APIs (OpenAI, Gemini or Claude)
+- Design and test prompts; measure and improve answer quality
+- Create automation workflows with n8n, Make or Zapier
+- Connect tools like Google Sheets, Slack, Gmail and CRMs
+- Document workflows and demo them to the team
+
+Required:
+- Strong prompt engineering skills
+- Hands-on experience building at least one AI agent or chatbot
+- Experience with at least one no-code automation tool (n8n, Make, Zapier)
+- Clear written English and communication
+
+Nice to have:
+- Basic Python or JavaScript, or vibe coding tools (Cursor, Lovable, Claude Code)
+- RAG / vector databases
+- A public portfolio or GitHub
