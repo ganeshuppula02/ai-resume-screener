@@ -65,6 +65,8 @@
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .tag { font-size: 12px; padding: 3px 8px; border-radius: 6px; }
   footer { margin-top: 40px; text-align: center; }
+  .blind { display:block; margin:12px 0 4px; }
+  .blind input { vertical-align:-2px; }
 </style>
 </head>
 <body>
@@ -93,6 +95,7 @@
     </section>
   </div>
 
+  <label class="blind"><input type="checkbox" id="blind" checked> <b>Blind screening</b> <span class="small">removes name, contact, college, location and career-break lines before the AI scores (<a href="https://github.com/ganeshuppula02/ai-resume-screener/blob/main/evals/bias-results.md" target="_blank" rel="noopener">why</a>)</span></label>
   <div class="row">
     <button class="primary" id="run">Screen candidates</button>
     <button class="ghost" id="sample" type="button">Load sample data</button>
@@ -177,11 +180,11 @@ $("run").onclick = async () => {
   if (!resumes.length) return setStatus("Please add at least one resume.", true);
 
   $("run").disabled = true; $("results").innerHTML = ""; $("csv").hidden = true;
-  setStatus(`🤖 Screening ${resumes.length} candidate(s)…`);
+  setStatus(`🤖 ${$("blind").checked ? "Blind-screening" : "Screening"} ${resumes.length} candidate(s)…`);
   try {
     const r = await fetch("/api/screen", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jobDescription, resumes }),
+      body: JSON.stringify({ jobDescription, resumes, blind: $("blind").checked }),
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || "Request failed");
