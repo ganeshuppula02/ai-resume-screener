@@ -2,7 +2,9 @@
 
 An AI agent that screens resumes against a job description. It **scores, ranks and explains** every candidate and suggests interview questions.
 
-**Live demo:** _add your Vercel link here_
+### 🚀 [Try the live demo → ai-resume-screener-blush.vercel.app](https://ai-resume-screener-blush.vercel.app)
+
+Click **Load sample data**, then **Screen candidates**.
 
 ![Screenshot](screenshot.png)
 
@@ -45,7 +47,7 @@ HTML/CSS/JavaScript · Vercel Serverless Functions (Node) · Google Gemini API (
 1. Push this folder to a GitHub repo.
 2. On https://vercel.com, click **Add New → Project** and import the repo (no build settings needed).
 3. Under **Settings → Environment Variables**, add `GEMINI_API_KEY`. Optionally add `GEMINI_MODEL` to switch models.
-4. Deploy, then put your link at the top of this README.
+4. Deploy.
 
 ## What I'd add next
 - Login and saved job openings (Supabase)

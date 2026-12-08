@@ -221,7 +221,7 @@ $("csv").onclick = () => {
 };
 
 // ---------- helpers ----------
-function li(arr) { return (arr || []).map(x => `<li>${esc(x)}</li>`).join(""); }
+function li(arr) { return (arr || []).length ? arr.map(x => `<li>${esc(x)}</li>`).join("") : "<li class='small'>None</li>"; }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function setStatus(msg, isErr = false) { $("status").textContent = msg; $("status").className = "status" + (isErr ? " error" : ""); }
 </script>
