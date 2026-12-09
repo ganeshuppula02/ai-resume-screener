@@ -18,6 +18,21 @@ Click **Load sample data**, then **Screen candidates**.
 - Parallel processing with automatic **retry/backoff** on rate limits
 - **Export to CSV** for recruiters
 
+
+## Bias test
+
+After launch, a reader pointed out that telling an AI to "ignore name and gender" doesn't remove bias, because college names, locations and career gaps can act as proxies. So I tested it.
+
+`evals/bias.js` scores the same resume again and again, changing only one detail each time (name, IIT vs a small government college, metro vs small town, a one-year caregiving break). It includes a placebo, the identical resume scored separately, to tell real bias from random wobble.
+
+**What I found:** scores barely moved for any detail (within the 2–3 point noise). But the original prompt repeatedly listed the caregiving career break as a **concern** in its written verdict, and a recruiter reads those concerns.
+
+**What I changed:**
+- A fairness prompt that names college prestige, location and career gaps as off-limits. The break was never flagged again.
+- An optional **Blind screening** mode that removes the name, contact details, college, location and gap lines before scoring.
+
+Full results and limits: [`evals/bias-results.md`](evals/bias-results.md).
+
 ## How it works
 ```
 Browser (index.html)
